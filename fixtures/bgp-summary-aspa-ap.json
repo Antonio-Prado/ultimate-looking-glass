@@ -23,12 +23,12 @@
         ], 
         "group-count" : [
         {
-            "data" : "13"
+            "data" : "14"
         }
         ], 
         "peer-count" : [
         {
-            "data" : "19"
+            "data" : "20"
         }
         ], 
         "down-peer-count" : [
@@ -46,22 +46,22 @@
             ], 
             "total-prefix-count" : [
             {
-                "data" : "3712806"
+                "data" : "3718598"
             }
             ], 
             "received-prefix-count" : [
             {
-                "data" : "3712806"
+                "data" : "3718598"
             }
             ], 
             "accepted-prefix-count" : [
             {
-                "data" : "3712347"
+                "data" : "3718139"
             }
             ], 
             "active-prefix-count" : [
             {
-                "data" : "2423649"
+                "data" : "2426467"
             }
             ], 
             "suppressed-prefix-count" : [
@@ -81,17 +81,17 @@
             ], 
             "total-external-prefix-count" : [
             {
-                "data" : "2213673"
+                "data" : "2214317"
             }
             ], 
             "active-external-prefix-count" : [
             {
-                "data" : "1135785"
+                "data" : "1135635"
             }
             ], 
             "accepted-external-prefix-count" : [
             {
-                "data" : "2213214"
+                "data" : "2213858"
             }
             ], 
             "suppressed-external-prefix-count" : [
@@ -101,17 +101,17 @@
             ], 
             "total-internal-prefix-count" : [
             {
-                "data" : "1499133"
+                "data" : "1504281"
             }
             ], 
             "active-internal-prefix-count" : [
             {
-                "data" : "1287864"
+                "data" : "1290832"
             }
             ], 
             "accepted-internal-prefix-count" : [
             {
-                "data" : "1499133"
+                "data" : "1504281"
             }
             ], 
             "suppressed-internal-prefix-count" : [
@@ -139,22 +139,22 @@
             ], 
             "total-prefix-count" : [
             {
-                "data" : "996307"
+                "data" : "996079"
             }
             ], 
             "received-prefix-count" : [
             {
-                "data" : "996307"
+                "data" : "996079"
             }
             ], 
             "accepted-prefix-count" : [
             {
-                "data" : "996262"
+                "data" : "996034"
             }
             ], 
             "active-prefix-count" : [
             {
-                "data" : "833326"
+                "data" : "833013"
             }
             ], 
             "suppressed-prefix-count" : [
@@ -174,17 +174,17 @@
             ], 
             "total-external-prefix-count" : [
             {
-                "data" : "581173"
+                "data" : "580889"
             }
             ], 
             "active-external-prefix-count" : [
             {
-                "data" : "422036"
+                "data" : "421725"
             }
             ], 
             "accepted-external-prefix-count" : [
             {
-                "data" : "581128"
+                "data" : "580844"
             }
             ], 
             "suppressed-external-prefix-count" : [
@@ -194,17 +194,17 @@
             ], 
             "total-internal-prefix-count" : [
             {
-                "data" : "415134"
+                "data" : "415190"
             }
             ], 
             "active-internal-prefix-count" : [
             {
-                "data" : "411290"
+                "data" : "411288"
             }
             ], 
             "accepted-internal-prefix-count" : [
             {
-                "data" : "415134"
+                "data" : "415190"
             }
             ], 
             "suppressed-internal-prefix-count" : [
@@ -241,12 +241,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "6905292"
+                "data" : "6956805"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "86618"
+                "data" : "87264"
             }
             ], 
             "route-queue-count" : [
@@ -261,8 +261,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "4w0d 14:37:44", 
-                "attributes" : {"junos:seconds" : "2471864"}
+                "data" : "4w0d 19:44:28", 
+                "attributes" : {"junos:seconds" : "2490268"}
             }
             ], 
             "peer-state" : [
@@ -281,17 +281,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "29554"
+                    "data" : "29502"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "1103816"
+                    "data" : "1104144"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "1103590"
+                    "data" : "1103918"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -316,12 +316,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "6646199"
+                "data" : "6700523"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "86620"
+                "data" : "87266"
             }
             ], 
             "route-queue-count" : [
@@ -336,8 +336,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "4w0d 14:38:07", 
-                "attributes" : {"junos:seconds" : "2471887"}
+                "data" : "4w0d 19:44:51", 
+                "attributes" : {"junos:seconds" : "2490291"}
             }
             ], 
             "peer-state" : [
@@ -356,17 +356,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "1103212"
+                    "data" : "1103114"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "1103817"
+                    "data" : "1104133"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "1103584"
+                    "data" : "1103900"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -391,12 +391,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "5970041"
+                "data" : "6180457"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "2210503"
+                "data" : "2267691"
             }
             ], 
             "route-queue-count" : [
@@ -411,8 +411,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "6d 14:33:53", 
-                "attributes" : {"junos:seconds" : "570833"}
+                "data" : "6d 19:40:37", 
+                "attributes" : {"junos:seconds" : "589237"}
             }
             ], 
             "peer-state" : [
@@ -431,17 +431,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "1076917"
+                    "data" : "1077288"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "1077239"
+                    "data" : "1077647"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "1077239"
+                    "data" : "1077647"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -466,12 +466,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "22537"
+                "data" : "23764"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "8720577"
+                "data" : "9206030"
             }
             ], 
             "route-queue-count" : [
@@ -486,8 +486,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "3d 21:54:04", 
-                "attributes" : {"junos:seconds" : "338044"}
+                "data" : "4d 3:00:48", 
+                "attributes" : {"junos:seconds" : "356448"}
             }
             ], 
             "peer-state" : [
@@ -569,12 +569,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "25583"
+                "data" : "26331"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "21560"
+                "data" : "22206"
             }
             ], 
             "route-queue-count" : [
@@ -589,8 +589,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "1w0d 2:29:23", 
-                "attributes" : {"junos:seconds" : "613763"}
+                "data" : "1w0d 7:36:07", 
+                "attributes" : {"junos:seconds" : "632167"}
             }
             ], 
             "notify-message-recv" : [
@@ -614,17 +614,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "210947"
+                    "data" : "213089"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "210947"
+                    "data" : "213089"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "210947"
+                    "data" : "213089"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -642,17 +642,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "3812"
+                    "data" : "3858"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "3812"
+                    "data" : "3858"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "3812"
+                    "data" : "3858"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -677,12 +677,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "1537"
+                "data" : "2249"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "650160"
+                "data" : "707340"
             }
             ], 
             "route-queue-count" : [
@@ -697,8 +697,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "11:12:15", 
-                "attributes" : {"junos:seconds" : "40335"}
+                "data" : "16:18:59", 
+                "attributes" : {"junos:seconds" : "58739"}
             }
             ], 
             "description" : [
@@ -722,17 +722,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "0"
+                    "data" : "455"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "0"
+                    "data" : "456"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "0"
+                    "data" : "456"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -757,12 +757,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "20431"
+                "data" : "21043"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "21559"
+                "data" : "22205"
             }
             ], 
             "route-queue-count" : [
@@ -777,8 +777,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "1w0d 2:29:15", 
-                "attributes" : {"junos:seconds" : "613755"}
+                "data" : "1w0d 7:35:59", 
+                "attributes" : {"junos:seconds" : "632159"}
             }
             ], 
             "notify-message-recv" : [
@@ -837,12 +837,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "22223"
+                "data" : "23128"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "17031"
+                "data" : "17678"
             }
             ], 
             "route-queue-count" : [
@@ -857,8 +857,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "5d 14:40:38", 
-                "attributes" : {"junos:seconds" : "484838"}
+                "data" : "5d 19:47:22", 
+                "attributes" : {"junos:seconds" : "503242"}
             }
             ], 
             "peer-state" : [
@@ -882,12 +882,12 @@
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "210947"
+                    "data" : "213089"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "210947"
+                    "data" : "213089"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -910,12 +910,12 @@
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "3812"
+                    "data" : "3858"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "3812"
+                    "data" : "3858"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -940,12 +940,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "7070"
+                "data" : "7686"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "7436"
+                "data" : "8083"
             }
             ], 
             "route-queue-count" : [
@@ -960,8 +960,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "2d 10:48:22", 
-                "attributes" : {"junos:seconds" : "211702"}
+                "data" : "2d 15:55:06", 
+                "attributes" : {"junos:seconds" : "230106"}
             }
             ], 
             "description" : [
@@ -985,7 +985,7 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "7"
+                    "data" : "8"
                 }
                 ], 
                 "received-prefix-count" : [
@@ -1020,12 +1020,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "7075"
+                "data" : "7690"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "7436"
+                "data" : "8082"
             }
             ], 
             "route-queue-count" : [
@@ -1040,8 +1040,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "2d 10:48:16", 
-                "attributes" : {"junos:seconds" : "211696"}
+                "data" : "2d 15:55:00", 
+                "attributes" : {"junos:seconds" : "230100"}
             }
             ], 
             "description" : [
@@ -1065,7 +1065,7 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "2986"
+                    "data" : "2985"
                 }
                 ], 
                 "received-prefix-count" : [
@@ -1100,12 +1100,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "18405"
+                "data" : "19049"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "17844"
+                "data" : "18490"
             }
             ], 
             "route-queue-count" : [
@@ -1120,8 +1120,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "5d 21:06:53", 
-                "attributes" : {"junos:seconds" : "508013"}
+                "data" : "6d 2:13:37", 
+                "attributes" : {"junos:seconds" : "526417"}
             }
             ], 
             "description" : [
@@ -1180,12 +1180,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "18416"
+                "data" : "19061"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "17844"
+                "data" : "18491"
             }
             ], 
             "route-queue-count" : [
@@ -1200,8 +1200,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "5d 21:07:03", 
-                "attributes" : {"junos:seconds" : "508023"}
+                "data" : "6d 2:13:47", 
+                "attributes" : {"junos:seconds" : "526427"}
             }
             ], 
             "description" : [
@@ -1260,12 +1260,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "2821439"
+                "data" : "2839357"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "86621"
+                "data" : "87268"
             }
             ], 
             "route-queue-count" : [
@@ -1280,8 +1280,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "4w0d 14:37:56", 
-                "attributes" : {"junos:seconds" : "2471876"}
+                "data" : "4w0d 19:44:40", 
+                "attributes" : {"junos:seconds" : "2490280"}
             }
             ], 
             "peer-state" : [
@@ -1300,17 +1300,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "262949"
+                    "data" : "262634"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "263001"
+                    "data" : "262709"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "262956"
+                    "data" : "262664"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -1335,12 +1335,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "7303"
+                "data" : "7918"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "7437"
+                "data" : "8083"
             }
             ], 
             "route-queue-count" : [
@@ -1355,8 +1355,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "2d 10:48:24", 
-                "attributes" : {"junos:seconds" : "211704"}
+                "data" : "2d 15:55:08", 
+                "attributes" : {"junos:seconds" : "230108"}
             }
             ], 
             "description" : [
@@ -1380,17 +1380,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "159079"
+                    "data" : "159083"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "159085"
+                    "data" : "159089"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "159085"
+                    "data" : "159089"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -1415,12 +1415,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "7322"
+                "data" : "7937"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "7437"
+                "data" : "8083"
             }
             ], 
             "route-queue-count" : [
@@ -1435,8 +1435,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "2d 10:48:15", 
-                "attributes" : {"junos:seconds" : "211695"}
+                "data" : "2d 15:54:59", 
+                "attributes" : {"junos:seconds" : "230099"}
             }
             ], 
             "description" : [
@@ -1465,12 +1465,12 @@
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "159085"
+                    "data" : "159089"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "159085"
+                    "data" : "159089"
                 }
                 ], 
                 "suppressed-prefix-count" : [
@@ -1495,12 +1495,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "17368"
+                "data" : "17995"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "17843"
+                "data" : "18490"
             }
             ], 
             "route-queue-count" : [
@@ -1515,8 +1515,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "5d 21:06:57", 
-                "attributes" : {"junos:seconds" : "508017"}
+                "data" : "6d 2:13:41", 
+                "attributes" : {"junos:seconds" : "526421"}
             }
             ], 
             "description" : [
@@ -1575,12 +1575,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "17357"
+                "data" : "17983"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "17844"
+                "data" : "18490"
             }
             ], 
             "route-queue-count" : [
@@ -1595,8 +1595,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "5d 21:06:49", 
-                "attributes" : {"junos:seconds" : "508009"}
+                "data" : "6d 2:13:33", 
+                "attributes" : {"junos:seconds" : "526413"}
             }
             ], 
             "description" : [
@@ -1645,6 +1645,86 @@
             "attributes" : {"junos:style" : "terse"}, 
             "peer-address" : [
             {
+                "data" : "2001:db8:0:0:198:51:100:132"
+            }
+            ], 
+            "peer-as" : [
+            {
+                "data" : "59715"
+            }
+            ], 
+            "input-messages" : [
+            {
+                "data" : "75"
+            }
+            ], 
+            "output-messages" : [
+            {
+                "data" : "71448"
+            }
+            ], 
+            "route-queue-count" : [
+            {
+                "data" : "0"
+            }
+            ], 
+            "flap-count" : [
+            {
+                "data" : "0"
+            }
+            ], 
+            "elapsed-time" : [
+            {
+                "data" : "31:17", 
+                "attributes" : {"junos:seconds" : "1877"}
+            }
+            ], 
+            "description" : [
+            {
+                "data" : "VM ASPA: in uscita solo i cammini Fastweb IPv6, in entrata solo gli scarti ASPA (59715:667)"
+            }
+            ], 
+            "peer-state" : [
+            {
+                "data" : "Established", 
+                "attributes" : {"junos:format" : "Establ"}
+            }
+            ], 
+            "bgp-rib" : [
+            {
+                "attributes" : {"junos:style" : "terse"}, 
+                "name" : [
+                {
+                    "data" : "inet6.0"
+                }
+                ], 
+                "active-prefix-count" : [
+                {
+                    "data" : "34"
+                }
+                ], 
+                "received-prefix-count" : [
+                {
+                    "data" : "34"
+                }
+                ], 
+                "accepted-prefix-count" : [
+                {
+                    "data" : "34"
+                }
+                ], 
+                "suppressed-prefix-count" : [
+                {
+                    "data" : "0"
+                }
+                ]
+            }
+            ]
+        }, 
+        {
+            "attributes" : {"junos:style" : "terse"}, 
+            "peer-address" : [
+            {
                 "data" : "2001:db8:0:0:198:51:100:241"
             }
             ], 
@@ -1655,12 +1735,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "19009"
+                "data" : "19622"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "20070"
+                "data" : "20717"
             }
             ], 
             "route-queue-count" : [
@@ -1675,8 +1755,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "6d 14:37:31", 
-                "attributes" : {"junos:seconds" : "571051"}
+                "data" : "6d 19:44:15", 
+                "attributes" : {"junos:seconds" : "589455"}
             }
             ], 
             "peer-state" : [
@@ -1730,12 +1810,12 @@
             ], 
             "input-messages" : [
             {
-                "data" : "12048552"
+                "data" : "12421814"
             }
             ], 
             "output-messages" : [
             {
-                "data" : "714622"
+                "data" : "730564"
             }
             ], 
             "route-queue-count" : [
@@ -1750,8 +1830,8 @@
             ], 
             "elapsed-time" : [
             {
-                "data" : "6d 14:34:14", 
-                "attributes" : {"junos:seconds" : "570854"}
+                "data" : "6d 19:40:58", 
+                "attributes" : {"junos:seconds" : "589258"}
             }
             ], 
             "peer-state" : [
@@ -1770,17 +1850,17 @@
                 ], 
                 "active-prefix-count" : [
                 {
-                    "data" : "407478"
+                    "data" : "407396"
                 }
                 ], 
                 "received-prefix-count" : [
                 {
-                    "data" : "407510"
+                    "data" : "407440"
                 }
                 ], 
                 "accepted-prefix-count" : [
                 {
-                    "data" : "407510"
+                    "data" : "407440"
                 }
                 ], 
                 "suppressed-prefix-count" : [

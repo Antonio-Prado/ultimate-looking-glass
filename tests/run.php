@@ -459,6 +459,20 @@ foreach (['sbt', 'ap'] as $nr) {
         && !str_contains($dn, '185.5.200') && !str_contains($dn, '185.5.202'), "null0 ASPA ($nr): né la VM né il next hop di scarto né indirizzi interni");
     check(str_contains($dn, '59715:667') && str_contains($dn, '<dd>120</dd>') && !str_contains($dn, 'pathmap'), "null0 ASPA ($nr): community e local pref visibili, nessuna mappa");
 }
+// null0 ASPA in IPv6 (2026-12-08 sera): sessione IPv6 propria verso la VM (2001:db8:0:0:198:51:100:132, router ID
+// 198.51.100.132), next hop di scarto 100::. Fixture reali di 2a05:a200::/48: VM, Sparkle e l'altro router.
+foreach (['sbt', 'ap'] as $nr) {
+    $r = lg_handle(['r' => $nr, 't' => 'detail', 'q' => '2a05:a200::/48'], $run("r6-aspa-null0-$nr.json"));
+    $dn = lg_render_route($r, 'detail');
+    check(!isset($r['error']) && substr_count($dn, '<dl class="detail">') === 3, "null0 ASPA IPv6 ($nr): tre percorsi letti");
+    check(!str_contains($dn, '198.51.100.132') && !str_contains($dn, '2a02:cdc5') && !str_contains($dn, '100::')
+        && !str_contains($dn, '185.5.200') && !str_contains($dn, '185.5.202'), "null0 ASPA IPv6 ($nr): né la VM né il next hop di scarto né indirizzi interni");
+    check(str_contains($dn, '59715:667') && str_contains($dn, '<dd>120</dd>') && !str_contains($dn, 'pathmap'), "null0 ASPA IPv6 ($nr): community e local pref visibili, nessuna mappa");
+    check(str_contains($dn, '2a05:a200::/48 is dropped: every path is ASPA-invalid.') && substr_count($dn, 'class="verdict bh"') === 1
+        && !str_contains($dn, 'is blackholed'), "scarto ASPA IPv6 ($nr): un solo riquadro, non quello del blackhole");
+    check(str_contains($dn, '<span class="cl">ASPA-invalid</span>') && substr_count($dn, '<dt>ASPA (path)</dt>') === 3
+        && str_contains($dn, 'Internal route, not received from another network'), "scarto ASPA IPv6 ($nr): etichetta, tre righe ASPA, quella interna senza verifica");
+}
 // scarto ASPA e RPKI invalid (2026-12-08). Per i verdetti ASPA veri, le ASPA di riferimento (tests/aspa-rif).
 $orig = lg_enrich();
 $rif = lg_parse_aspa_json((string)file_get_contents(__DIR__ . '/aspa-rif/aspa.json'))['aspas'];
