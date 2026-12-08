@@ -85,8 +85,15 @@ Ping and traceroute are shown as the router prints them.
     'nexthop'  => '192.0.2.1',      // BGP next hop, or null; shown only for external neighbors with a routable address
     'peer'     => '192.0.2.1',      // address of the neighbor, or null; never shown
     'flags'    => [],               // other markers of the system, as text
+    'rejected' => false,            // optional: true for a path the router rejected because RPKI marks it invalid
+    'invalid_reason' => null,       // optional, with 'rejected': 'maxlength', 'origin' or null (unknown)
 ]]]]
 ```
+
+A path the router keeps but does not use because RPKI marks it invalid (on Junos, a hidden route with
+validation state invalid) is returned with `'rejected' => true` and `'active' => false`; other hidden paths
+are left out. A prefix whose paths are all left out is left out too. The page shows `invalid_reason` only
+as one of its own sentences, never as the system's text.
 
 `parse_summary` returns every session; the common code decides which ones the page shows and never shows
 the address:

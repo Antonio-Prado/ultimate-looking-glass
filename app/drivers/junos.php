@@ -37,7 +37,10 @@ function lg_junos_command(string $rtype, array $t): string
     return match ($rtype) {
         'route' => $t['len'] === null
             ? "show route $addr table $table detail"
-            : "show route $addr exact table $table detail",
+            // prefisso esatto: anche le rotte nascoste («all»), per mostrare quelle rifiutate perché RPKI-invalid
+            // (il parser scarta le altre). Non per un indirizzo: la ricerca del più specifico includerebbe le
+            // nascoste e perderebbe la rotta attiva che le copre.
+            : "show route $addr exact table $table detail all",
         'ping'  => "ping $addr count 5 wait 1",
         'trace' => "traceroute $addr no-resolve wait 2 ttl 20 as-number-lookup",
         // mtr di Junos: sonde ICMP echo, report finale dopo 10 cicli
@@ -127,6 +130,19 @@ function lg_junos_nexthop(array $e): ?string
     return null;
 }
 
+/** Motivo di un RPKI invalid, solo tra quelli noti: il testo del router non si pubblica mai. */
+function lg_junos_invalid_reason(?string $r): ?string
+{
+    if ($r === null) {
+        return null;
+    }
+    return match (true) {
+        (bool)preg_match('/^max-?length mismatch$/Di', $r) => 'maxlength',
+        (bool)preg_match('/^(origin[- ]?)?as mismatch$/Di', $r) => 'origin',
+        default => null,
+    };
+}
+
 /** Riduce il JSON di Junos ai soli campi pubblicabili. null = risposta non valida. */
 function lg_junos_parse_route(string $json): ?array
 {
@@ -145,6 +161,12 @@ function lg_junos_parse_route(string $json): ?array
                 if (!is_array($e)) {
                     continue;
                 }
+                // Le rotte nascoste (comando con «all») si pubblicano solo se rifiutate perché RPKI-invalid: le altre
+                // (bogon, prefissi troppo lunghi, AS privati) hanno motivi interni che il router non distingue.
+                $hidden = preg_match('/(^|\s)Hidden(\s|$)/', (string)lg_junos_d($e, 'rt-entry-state')) === 1;
+                if ($hidden && lg_junos_d($e, 'validation-state') !== 'invalid') {
+                    continue;
+                }
                 $comms = [];
                 foreach ($e['communities'][0]['community'] ?? [] as $cm) {
                     if (is_array($cm) && is_string($cm['data'] ?? null)) {
@@ -155,7 +177,9 @@ function lg_junos_parse_route(string $json): ?array
                 $asp = explode("\n", (string)lg_junos_d($e, 'as-path'))[0];
                 $asp = trim((string)preg_replace('/^\s*AS path:\s*/', '', preg_replace('/\s+/', ' ', $asp)));
                 $entries[] = [
-                    'active'   => lg_junos_d($e, 'active-tag') === '*',
+                    'active'   => !$hidden && lg_junos_d($e, 'active-tag') === '*',
+                    'rejected' => $hidden,
+                    'invalid_reason' => $hidden ? lg_junos_invalid_reason(lg_junos_d($e, 'reason-for-invalid')) : null,
                     'proto'    => lg_junos_d($e, 'protocol-name') ?? '',
                     'aspath'   => $asp,
                     'lp'       => lg_junos_d($e, 'local-preference'),
@@ -173,6 +197,9 @@ function lg_junos_parse_route(string $json): ?array
                     'flags'    => array_values(array_filter(array_map(
                         fn($f) => is_array($f) && is_string($f['data'] ?? null) ? $f['data'] : null, $e['bgp-rt-flag'] ?? []))),
                 ];
+            }
+            if (!$entries) {
+                continue; // solo rotte nascoste non pubblicabili: come se il prefisso non ci fosse
             }
             $out[] = [
                 'prefix'  => (lg_junos_d($rt, 'rt-destination') ?? '?') . '/' . (lg_junos_d($rt, 'rt-prefix-length') ?? '?'),

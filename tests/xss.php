@@ -301,7 +301,13 @@ foreach ($ALL as $pname => $p) {
         'nh' => [['to' => $d('8.8.4.4'), 'selected-next-hop' => [['data' => [null]]]]], 'bgp-rt-flag' => [$d($p)[0]],
     ];
     $entryInactive = ['active-tag' => $d(' '), 'peer-as' => $d((string)$evilAs), 'as-path' => $d("AS path: $evilAs {" . $p . '} ?')] + $entryOk;
-    foreach (['tutto ostile' => [[$p, $p, [$entryAll]]], 'ben formato' => [['1.2.3.4', '32', [$entryOk, $entryInactive]], [$p, '24', [$entryOk]]]] as $shape => $rts) {
+    // scarto ASPA dalla VM e rotta nascosta RPKI-invalid con un motivo ostile (il testo del router non si pubblica)
+    $entryAspa = ['gateway' => $d('198.51.100.132'), 'as-path' => $d('AS path: I'),
+        'communities' => [['community' => [['data' => '59715:667'], ['data' => 'no-advertise'], $d($p)[0]]]]] + $entryOk;
+    $entryRejected = ['active-tag' => $d(' '), 'rt-entry-state' => $d('Hidden Ext Changed'), 'validation-state' => $d('invalid'),
+        'reason-for-invalid' => $d($p), 'as-path' => $d("AS path: 6762 $evilAs $p I")] + $entryOk;
+    foreach (['tutto ostile' => [[$p, $p, [$entryAll]]], 'ben formato' => [['1.2.3.4', '32', [$entryOk, $entryInactive]], [$p, '24', [$entryOk]],
+        ['1.2.3.0', '24', [$entryAspa, $entryRejected]], ['1.2.4.0', '24', [$entryRejected]]]] as $shape => $rts) {
         $json = $jenc(['route-information' => [['route-table' => [['rt' => array_map(
             fn($x) => ['rt-destination' => $d($x[0]), 'rt-prefix-length' => $d($x[1]), 'rt-entry' => $x[2]], $rts)]]]]]);
         check(lg_route_parse($json) !== null, "show route / $pname / $shape: il JSON di prova è leggibile");

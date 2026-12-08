@@ -710,11 +710,33 @@ function lg_is_blackhole(array $e): bool
     return in_array(lg_cfg()['blackhole_community'], $e['comms'], true);
 }
 
+/**
+ * Rotta di scarto ASPA: la community configurata, ricevuta da una delle sorgenti configurate (la VM che verifica con
+ * ASPA i cammini dei transiti). Senza le due chiavi in config.php non c'è mai.
+ */
+function lg_is_aspa_drop(array $e): bool
+{
+    $c = lg_cfg();
+    $comm = $c['aspa_drop_community'] ?? '';
+    return $comm !== '' && in_array($comm, $e['comms'], true) && in_array($e['peer'] ?? null, $c['aspa_drop_sources'] ?? [], true);
+}
+
+/** Spiegazione pubblica di un RPKI invalid rifiutato dal router. */
+function lg_rejected_reason(?string $code): string
+{
+    return match ($code) {
+        'maxlength' => 'the prefix is more specific than its ROA allows (maxLength)',
+        'origin'    => 'no ROA authorizes its origin AS',
+        default     => 'RPKI marks the route invalid',
+    };
+}
+
 function lg_render_comms(array $e): string
 {
     $parts = [];
     foreach ($e['comms'] as $cm) {
-        $label = $cm === lg_cfg()['blackhole_community'] ? 'blackhole' : lg_entry_feed_label($e, $cm);
+        $label = $cm === lg_cfg()['blackhole_community'] ? 'blackhole'
+            : ($cm === (lg_cfg()['aspa_drop_community'] ?? '') && lg_is_aspa_drop($e) ? 'ASPA-invalid' : lg_entry_feed_label($e, $cm));
         $inner = '<code>' . h($cm) . '</code>' . ($label !== null ? ' <span class="cl">' . h($label) . '</span>' : '');
         $parts[] = lg_tip($inner, [lg_comm_describe($cm, $e)], 'comm');
     }
@@ -742,13 +764,27 @@ function lg_render_route(array $r, string $mode = 'route'): string
     $html = '';
     foreach ($routes as $rt) {
         $active = null;
+        $rejected = 0;
+        $reasons = [];
         foreach ($rt['entries'] as $e) {
-            if ($e['active']) {
+            if (!empty($e['rejected'])) {
+                $rejected++;
+                $reasons[lg_rejected_reason($e['invalid_reason'] ?? null)] = true;
+            } elseif ($active === null && $e['active']) {
                 $active = $e;
-                break;
             }
         }
-        if ($active !== null && lg_is_blackhole($active)) {
+        $kept = count($rt['entries']) - $rejected;
+        $isHost = str_ends_with($rt['prefix'], '/32') || str_ends_with($rt['prefix'], '/128');
+        if ($active !== null && lg_is_aspa_drop($active)) {
+            $html .= '<div class="verdict bh"><p><strong>' . h($rt['prefix']) . ' is dropped: every path is ASPA-invalid.</strong> '
+                . lg_as() . lg_one_or_many(' router drops', ' routers drop') . ' all traffic to ' . ($isHost ? 'this address' : 'this network')
+                . ', because every path ' . lg_as() . ' receives for it from its upstream providers is ASPA-invalid: the AS path does not match '
+                . 'the providers that the networks along it have authorized in the RPKI (ASPA).</p>'
+                . '<p class="small">The check runs every five minutes: the network leaves this list at the first check that finds a path '
+                . 'from an upstream provider that is not ASPA-invalid. The “ASPA (path)” row below is this looking glass’s own check, '
+                . 'made with its copy of the ASPA data: it can differ for a few minutes from the check that decides the drop.</p></div>';
+        } elseif ($active !== null && lg_is_blackhole($active)) {
             $sources = [];
             foreach ($rt['entries'] as $e) {
                 if (!lg_is_blackhole($e)) {
@@ -761,7 +797,6 @@ function lg_render_route(array $r, string $mode = 'route'): string
                     }
                 }
             }
-            $isHost = str_ends_with($rt['prefix'], '/32') || str_ends_with($rt['prefix'], '/128');
             $html .= '<div class="verdict bh"><p><strong>' . h($rt['prefix']) . ' is blackholed.</strong> '
                 . lg_as() . lg_one_or_many(' router drops', ' routers drop') . ' all traffic to '
                 . ($isHost ? 'this address' : 'this network') . '.</p>';
@@ -774,8 +809,20 @@ function lg_render_route(array $r, string $mode = 'route'): string
         } elseif ($active !== null && $active['discard']) {
             $html .= '<p class="verdict none">The router discards traffic to ' . h($rt['prefix']) . '.</p>';
         }
-        $html .= '<h3><code>' . h($rt['prefix']) . '</code> <span class="muted">' . count($rt['entries'])
-            . (count($rt['entries']) === 1 ? ' path' : ' paths') . '</span></h3>';
+        if ($rejected > 0) {
+            $why = implode('; ', array_keys($reasons));
+            $html .= $kept === 0
+                ? '<div class="verdict none"><p><strong>' . h($rt['prefix']) . ' is not used: RPKI invalid.</strong> '
+                    . 'This router received ' . $rejected . ($rejected === 1 ? ' path' : ' paths') . ' for this prefix and rejected '
+                    . ($rejected === 1 ? 'it' : 'them all') . ', because ' . h($why) . '. Traffic to it follows a less specific route, if there is one.</p></div>'
+                : '<p class="verdict none">This router rejected ' . $rejected . ($rejected === 1 ? ' path' : ' paths') . ' for '
+                    . h($rt['prefix']) . ' as RPKI-invalid: ' . h($why) . '.</p>';
+        }
+        $count = $kept . ($kept === 1 ? ' path' : ' paths') . ($rejected > 0 ? ', ' . $rejected . ' rejected' : '');
+        if ($kept === 0) {
+            $count = $rejected . ($rejected === 1 ? ' path, rejected' : ' paths, rejected');
+        }
+        $html .= '<h3><code>' . h($rt['prefix']) . '</code> <span class="muted">' . $count . '</span></h3>';
         if ($mode === 'detail') {
             foreach ($rt['entries'] as $e) {
                 $html .= lg_render_detail_entry($rt['prefix'], $e) . lg_render_pathmap($e, $r['router'] ?? []);
@@ -786,7 +833,8 @@ function lg_render_route(array $r, string $mode = 'route'): string
             $html .= '<div class="tw"><table><thead><tr><th>State</th><th>AS path</th><th>Local pref</th>'
                 . '<th>RPKI (router)</th><th>ROA</th></tr></thead><tbody>';
             foreach ($rt['entries'] as $e) {
-                $html .= '<tr><td>' . ($e['active'] ? '<span class="ok">active</span>' : '<span class="muted">inactive</span>') . '</td>'
+                $html .= '<tr><td>' . (!empty($e['rejected']) ? '<span class="pill bad">rejected</span>'
+                        : ($e['active'] ? '<span class="ok">active</span>' : '<span class="muted">inactive</span>')) . '</td>'
                     . '<td>' . lg_render_aspath($e['aspath']) . '</td><td>' . h($e['lp'] ?? '—') . '</td>'
                     . '<td>' . h($e['rpki'] ?? '—') . '</td><td>' . lg_render_roa($rt['prefix'], $e) . '</td></tr>';
             }
@@ -796,9 +844,10 @@ function lg_render_route(array $r, string $mode = 'route'): string
         $html .= '<div class="tw"><table><thead><tr><th>State</th><th>Protocol</th><th>AS path</th>'
             . '<th>Local pref</th><th>Communities</th><th>RPKI (router)</th><th>ROA</th><th>Age</th></tr></thead><tbody>';
         foreach ($rt['entries'] as $e) {
-            $state = $e['active']
+            $state = !empty($e['rejected']) ? '<span class="pill bad">rejected</span><br><span class="small muted">RPKI invalid</span>'
+                : ($e['active']
                 ? '<span class="ok">active</span>'
-                : '<span class="muted">inactive</span>' . ($e['inactive'] ? '<br><span class="small muted">' . h($e['inactive']) . '</span>' : '');
+                : '<span class="muted">inactive</span>' . ($e['inactive'] ? '<br><span class="small muted">' . h($e['inactive']) . '</span>' : ''));
             $proto = $e['proto'] . ($e['discard'] ? ' · discard' : '');
             $html .= '<tr><td>' . $state . '</td><td>' . h($proto) . '</td><td>' . lg_render_aspath($e['aspath']) . '</td>'
                 . '<td>' . h($e['lp'] ?? '—') . '</td><td>' . lg_render_comms($e) . '</td>'

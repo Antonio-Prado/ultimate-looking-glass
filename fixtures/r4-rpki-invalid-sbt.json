@@ -1,0 +1,260 @@
+{
+    "route-information" : [
+    {
+        "attributes" : {"xmlns" : "http://xml.juniper.net/junos/0.0R0/junos-routing"}, 
+        "route-table" : [
+        {
+            "table-name" : [
+            {
+                "data" : "inet.0"
+            }
+            ], 
+            "destination-count" : [
+            {
+                "data" : "1318656"
+            }
+            ], 
+            "total-route-count" : [
+            {
+                "data" : "3715900"
+            }
+            ], 
+            "active-route-count" : [
+            {
+                "data" : "1318601"
+            }
+            ], 
+            "holddown-route-count" : [
+            {
+                "data" : "0"
+            }
+            ], 
+            "hidden-route-count" : [
+            {
+                "data" : "67"
+            }
+            ], 
+            "rt" : [
+            {
+                "attributes" : {"junos:style" : "detail"}, 
+                "rt-destination" : [
+                {
+                    "data" : "12.43.88.0"
+                }
+                ], 
+                "rt-prefix-length" : [
+                {
+                    "data" : "24"
+                }
+                ], 
+                "rt-entry-count" : [
+                {
+                    "data" : "1", 
+                    "attributes" : {"junos:format" : "1 entry"}
+                }
+                ], 
+                "rt-announced-count" : [
+                {
+                    "data" : "0"
+                }
+                ], 
+                "rt-state" : [
+                {
+                }
+                ], 
+                "rt-entry" : [
+                {
+                    "active-tag" : [
+                    {
+                    }
+                    ], 
+                    "protocol-name" : [
+                    {
+                        "data" : "BGP"
+                    }
+                    ], 
+                    "preference2" : [
+                    {
+                        "data" : "-91"
+                    }
+                    ], 
+                    "nhh" : [
+                    {
+                        "attributes" : {"junos:indent" : "16"}, 
+                        "nh-type" : [
+                        {
+                            "data" : "Router"
+                        }
+                        ], 
+                        "nh-index" : [
+                        {
+                            "data" : "672"
+                        }
+                        ], 
+                        "nh-address" : [
+                        {
+                            "data" : "0x4bd93ab8"
+                        }
+                        ], 
+                        "nh-reference-count" : [
+                        {
+                            "data" : "122972"
+                        }
+                        ], 
+                        "nh-session-id" : [
+                        {
+                            "data" : "329"
+                        }
+                        ], 
+                        "nh-kernel-id" : [
+                        {
+                            "data" : "0"
+                        }
+                        ]
+                    }
+                    ], 
+                    "gateway" : [
+                    {
+                        "data" : "89.221.32.156"
+                    }
+                    ], 
+                    "nh" : [
+                    {
+                        "attributes" : {"junos:indent" : "16"}, 
+                        "nh-string" : [
+                        {
+                            "data" : "Next hop"
+                        }
+                        ], 
+                        "to" : [
+                        {
+                            "data" : "89.221.32.156"
+                        }
+                        ], 
+                        "via" : [
+                        {
+                            "data" : "ae2.0"
+                        }
+                        ], 
+                        "selected-next-hop" : [
+                        {
+                            "data" : [null]
+                        }
+                        ], 
+                        "session" : [
+                        {
+                            "data" : "329"
+                        }
+                        ]
+                    }
+                    ], 
+                    "rt-entry-state" : [
+                    {
+                        "data" : "Hidden Ext Changed"
+                    }
+                    ], 
+                    "local-as" : [
+                    {
+                        "data" : "59715"
+                    }
+                    ], 
+                    "peer-as" : [
+                    {
+                        "data" : "6762"
+                    }
+                    ], 
+                    "age" : [
+                    {
+                        "data" : "1w3d 20:32:45", 
+                        "attributes" : {"junos:seconds" : "937965"}
+                    }
+                    ], 
+                    "metric" : [
+                    {
+                        "data" : "100"
+                    }
+                    ], 
+                    "validation-state" : [
+                    {
+                        "data" : "invalid"
+                    }
+                    ], 
+                    "reason-for-invalid" : [
+                    {
+                        "data" : "Max-Length mismatch"
+                    }
+                    ], 
+                    "task-name" : [
+                    {
+                        "data" : "BGP_6762.89.221.32.156"
+                    }
+                    ], 
+                    "as-path" : [
+                    {
+                        "data" : "AS path: 6762 32787 2386 I"
+                    }
+                    ], 
+                    "bgp-path-attributes" : [
+                    {
+                        "attr-as-path-effective" : [
+                        {
+                            "aspath-effective-string" : [
+                            {
+                                "data" : "AS path: "
+                            }
+                            ], 
+                            "attr-value" : [
+                            {
+                                "data" : "6762 32787 2386 I"
+                            }
+                            ]
+                        }
+                        ]
+                    }
+                    ], 
+                    "communities" : [
+                    {
+                        "community" : [
+                        {
+                            "data" : "6762:30"
+                        }, 
+                        {
+                            "data" : "6762:13900"
+                        }
+                        ], 
+                        "extended-community" : [
+                        {
+                            "data" : "origin-validation:invalid"
+                        }
+                        ]
+                    }
+                    ], 
+                    "local-preference" : [
+                    {
+                        "data" : "90"
+                    }
+                    ], 
+                    "peer-id" : [
+                    {
+                        "data" : "203.0.113.30"
+                    }
+                    ], 
+                    "hidden-reason" : [
+                    {
+                        "data" : "Rejected by import policy"
+                    }
+                    ], 
+                    "thread-name" : [
+                    {
+                        "data" : "junos-main"
+                    }
+                    ]
+                }
+                ]
+            }
+            ]
+        }
+        ]
+    }
+    ]
+}

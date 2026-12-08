@@ -201,12 +201,144 @@ function lg_render_roa(string $prefix, array $e): string
     return lg_tip('<span class="pill nr">no ROA</span>', ["No ROA covers $prefix."], 'roa');
 }
 
+/**
+ * Verifica ASPA di un AS path (draft-ietf-sidrops-aspa-verification), come la fa BIRD 3 con aspa_check_downstream
+ * e aspa_check_upstream: provata sugli stessi cammini e sulle stesse ASPA di BIRD (tests/aspa.php).
+ * Il cammino è quello ricevuto: il primo AS è il vicino, l'ultimo l'origine; un codice d'origine finale (I, E, ?)
+ * si ignora. $down: verifica a valle (cammino ricevuto da un fornitore); null = si decide dal primo AS, a valle
+ * se è tra i fornitori dichiarati nell'ASPA della nostra rete. $aspa(asn): array di fornitori (0 = nessuno),
+ * false = nessun ASPA, null = dati non disponibili.
+ * Restituisce null se non si può verificare, altrimenti ['state' => valid|invalid|unknown, 'down' => bool,
+ * 'no' => [[cliente, fornitore], ...] (salti negati che decidono un invalid), 'none' => [AS senza ASPA]].
+ */
+function lg_aspa_check(string $aspath, ?callable $aspa = null, ?bool $down = null): ?array
+{
+    $aspa ??= lg_enrich()['aspa'];
+    $toks = preg_split('/\s+/', trim($aspath)) ?: [];
+    if ($toks && isset(LG_ORIGIN_CODES[end($toks)])) {
+        array_pop($toks);
+    }
+    if (!$toks || $toks === ['']) {
+        return null;
+    }
+    $set = false;
+    foreach ($toks as $t) {
+        if (str_contains($t, '{') || str_contains($t, '}')) {
+            $set = true;
+        } elseif (!preg_match('/^[0-9]{1,10}$/D', $t)) {
+            return null; // forma sconosciuta (confederazioni, testo): non si verifica
+        }
+    }
+    $memo = [];
+    $prov = function (int $as) use ($aspa, &$memo): array|false|null {
+        return array_key_exists($as, $memo) ? $memo[$as] : ($memo[$as] = $aspa($as));
+    };
+    if ($set) {
+        // un AS set rende invalid il cammino in tutte e due le verifiche
+        return ['state' => 'invalid', 'down' => (bool)$down, 'no' => [], 'none' => [], 'set' => true];
+    }
+    if ($down === null) {
+        $ours = $prov(lg_asn());
+        if ($ours === null) {
+            return null;
+        }
+        $down = $ours !== false && in_array((int)$toks[0], $ours, true);
+    }
+    // dall'origine al vicino, senza le ripetizioni (prepend)
+    $p = [];
+    foreach (array_reverse($toks) as $t) {
+        if (!$p || end($p) !== (int)$t) {
+            $p[] = (int)$t;
+        }
+    }
+    $n = count($p);
+    // esito del salto cliente → fornitore: 'yes', 'no' (l'ASPA del cliente non lo elenca), 'none' (nessun ASPA)
+    $hop = function (int $cust, int $provider) use ($prov): ?string {
+        $a = $prov($cust);
+        if ($a === null) {
+            return null;
+        }
+        return $a === false ? 'none' : (in_array($provider, $a, true) ? 'yes' : 'no');
+    };
+    $up = [];   // salti in salita: $up[$i] = hop(p[i], p[i+1])
+    $dn = [];   // salti in discesa visti dal vicino: $dn[$k] = hop(p[n-1-k], p[n-2-k])
+    for ($i = 0; $i < $n - 1; $i++) {
+        $up[$i] = $hop($p[$i], $p[$i + 1]);
+        $dn[$i] = $hop($p[$n - 1 - $i], $p[$n - 2 - $i]);
+        if ($up[$i] === null || $dn[$i] === null) {
+            return null;
+        }
+    }
+    $none = [];
+    foreach ($p as $as) {
+        if ($prov($as) === false) {
+            $none[] = $as;
+        }
+    }
+    $first = fn(array $hops, array $bad): int => ($k = array_search(true, array_map(fn($h) => in_array($h, $bad, true), $hops), true)) === false ? $n : $k + 1;
+    if (!$down) {
+        $maxUp = $first($up, ['no']);
+        $minUp = $first($up, ['no', 'none']);
+        $state = $n === 1 || $minUp >= $n ? 'valid' : ($maxUp < $n ? 'invalid' : 'unknown');
+        $no = $state === 'invalid' ? [[$p[$maxUp - 1], $p[$maxUp]]] : [];
+        return ['state' => $state, 'down' => false, 'no' => $no, 'none' => $none, 'set' => false];
+    }
+    if ($n <= 2) {
+        return ['state' => 'valid', 'down' => true, 'no' => [], 'none' => $none, 'set' => false];
+    }
+    $maxUp = $first($up, ['no']);
+    $minUp = $first($up, ['no', 'none']);
+    $maxDown = $first($dn, ['no']);
+    $minDown = $first($dn, ['no', 'none']);
+    if ($maxUp + $maxDown < $n) {
+        $no = [[$p[$maxUp - 1], $p[$maxUp]], [$p[$n - $maxDown], $p[$n - 1 - $maxDown]]];
+        return ['state' => 'invalid', 'down' => true, 'no' => $no, 'none' => $none, 'set' => false];
+    }
+    return ['state' => $minUp + $minDown < $n ? 'unknown' : 'valid', 'down' => true, 'no' => [], 'none' => $none, 'set' => false];
+}
+
+/** Riga «ASPA (path)»: la verifica del looking glass, non quella del router. */
+function lg_render_aspa_path(array $e): string
+{
+    $note = 'Checked by this looking glass against the published ASPA objects; it is not the router\'s own verdict.';
+    if ($e['aspath'] === '' || $e['aspath'] === 'I') {
+        return lg_tip('<span class="muted">—</span>', ['Internal route, not received from another network: no ASPA check.'], 'roa');
+    }
+    $r = lg_aspa_check($e['aspath']);
+    if ($r === null) {
+        return lg_tip('<span class="pill nc">not checked</span>', ['ASPA data unavailable for this path: not checked.'], 'roa');
+    }
+    $how = $r['down'] ? 'Received from an upstream provider of ' . lg_as() . ': the path may go up from the origin and then down.'
+        : 'Received from a network that is not an upstream provider of ' . lg_as() . ': every hop must go up from the origin.';
+    if ($r['set']) {
+        return lg_tip('<span class="pill bad">invalid</span>', ['The path contains an AS set, which ASPA verification always treats as invalid.', $note], 'roa');
+    }
+    if ($r['state'] === 'valid') {
+        return lg_tip('<span class="pill ok">valid</span>', ['The path matches the ASPA objects of the networks along it: it climbs from the origin through declared providers'
+            . ($r['down'] ? ' and then comes down through declared customers.' : '.'), $how, $note], 'roa');
+    }
+    $noAspa = $r['none'] ? 'Without ASPA: ' . implode(', ', array_map(fn($a) => 'AS' . $a, array_slice($r['none'], 0, 8))) . (count($r['none']) > 8 ? ', …' : '') . '.' : null;
+    if ($r['state'] === 'unknown') {
+        return lg_tip('<span class="pill nr">unknown</span>', array_values(array_filter(['Nothing contradicts the path, but some networks along it publish no ASPA, so it cannot be fully checked.', $noAspa, $how, $note])), 'roa');
+    }
+    $lines = [];
+    foreach ($r['no'] as [$c, $pv]) {
+        $lines[] = "AS$c does not list AS$pv among its authorized providers.";
+    }
+    $lines = array_values(array_unique($lines));
+    return lg_tip('<span class="pill bad">invalid</span>', array_merge(
+        ['The AS path does not match the providers authorized in ASPA, so the route cannot have spread this way.'], $lines, [$how, $note]), 'roa');
+}
+
 /** Significato di una community; per le nostre valgono le stesse regole delle etichette. */
 function lg_comm_describe(string $cm, array $e): string
 {
     $c = lg_cfg();
     if ($cm === $c['blackhole_community']) {
         return lg_as() . ' blackhole: traffic to this prefix is dropped by the ' . lg_as() . ' ' . lg_one_or_many('router', 'routers') . '.';
+    }
+    if ($cm === ($c['aspa_drop_community'] ?? '') && lg_is_aspa_drop($e)) {
+        return lg_as() . ' ASPA filter: every path ' . lg_as() . ' receives for this prefix from its upstream providers is ASPA-invalid, so traffic to it is dropped.';
     }
     $feed = lg_entry_feed_label($e, $cm);
     if ($feed !== null) {

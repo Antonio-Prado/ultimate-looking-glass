@@ -320,7 +320,9 @@ function lg_render_detail_entry(string $prefix, array $e): string
         $nh = lg_as() . ' internal router';
     }
     $rows = [
-        'State'          => $e['active'] ? '<span class="ok">active</span>' : '<span class="muted">inactive</span>' . ($e['inactive'] ? ' <span class="small muted">(' . h($e['inactive']) . ')</span>' : ''),
+        'State'          => !empty($e['rejected'])
+            ? '<span class="pill bad">rejected</span> <span class="small muted">(RPKI invalid: ' . h(lg_rejected_reason($e['invalid_reason'] ?? null)) . ')</span>'
+            : ($e['active'] ? '<span class="ok">active</span>' : '<span class="muted">inactive</span>' . ($e['inactive'] ? ' <span class="small muted">(' . h($e['inactive']) . ')</span>' : '')),
         'Protocol'       => h($e['proto']) . ($e['pref'] !== null ? ' <span class="muted">preference ' . h($e['pref']) . '</span>' : ''),
         'AS path'        => lg_render_aspath($e['aspath']),
         'Origin'         => $origin,
@@ -331,6 +333,7 @@ function lg_render_detail_entry(string $prefix, array $e): string
         'Communities'    => lg_render_comms($e),
         'RPKI (router)'  => h($e['rpki'] ?? '—'),
         'ROA'            => lg_render_roa($prefix, $e),
+        'ASPA (path)'    => lg_render_aspa_path($e),
         'Age'            => h($e['age'] ?? '—'),
         'Flags'          => $e['flags'] ? h(implode(', ', $e['flags'])) : '—',
     ];
@@ -467,7 +470,7 @@ function lg_render_guide(bool $open): string
          h(lg_text('guide_summary', 'BGP sessions with external neighbors (public AS numbers): neighbor AS, address family, state, uptime, prefixes received, accepted and active. Internal sessions and neighbor addresses are not shown.')),
          $ex('summary', '')],
         ['bgp detail route', 'IPv4 or IPv6 address, or a prefix',
-         'Every path of the best-matching route: state, AS path, origin, neighbor AS, BGP next hop (external neighbors only), local preference, MED, communities, RPKI state, ROA, age. An address returns the most specific route covering it; a prefix is matched exactly.',
+         'Every path of the best-matching route: state, AS path, origin, neighbor AS, BGP next hop (external neighbors only), local preference, MED, communities, RPKI state, ROA, ASPA check of the path, age. An address returns the most specific route covering it; a prefix is matched exactly, and paths the router rejected as RPKI-invalid are listed too.',
          $ex('detail', '8.8.8.8') . ' ' . $ex('detail', '2a00:1450::/32')],
         ['bgp route as-path-regex', $d['aspath_help'][0],
          'Routes whose AS path matches, from the IPv4 and IPv6 tables. ' . $d['aspath_syntax'] . ' Allowed: digits, spaces and <code>^ $ . * + ? ( ) [ ] | -</code>, up to 64 characters, with at least one AS number.',
@@ -516,6 +519,15 @@ function lg_render_guide(bool $open): string
             'public' => 'RPKI data come from the public Cloudflare RPKI validator',
             default  => 'This looking glass has no RPKI validator of its own',
         } . '; “RPKI (router)”, and the RPKI column of AS path searches, is the state the router itself computed from the ' . lg_as() . ' validators.</li>'
+        . '<li><strong>ASPA (path)</strong>: this looking glass checks the whole AS path against the published ASPA objects, as in the IETF draft on ASPA verification: '
+        . '<span class="pill ok">valid</span> the path climbs from the origin through declared providers and, when it comes from an upstream provider of ' . lg_as() . ', comes down again through declared customers, '
+        . '<span class="pill bad">invalid</span> some network does not declare the next one as a provider where it would have to, so the route cannot have spread this way, '
+        . '<span class="pill nr">unknown</span> nothing contradicts the path, but some networks along it publish no ASPA. A path made only of ASes with <span class="pill ok">ASPA</span> can still be invalid.</li>'
+        . '<li><strong>Invalid routes</strong>: <span class="pill bad">rejected</span> marks a path the router refused because RPKI marks it invalid (shown when you query an exact prefix)'
+        . ((lg_cfg()['aspa_drop_community'] ?? '') !== ''
+            ? '. A red box saying “every path is ASPA-invalid” means that ' . lg_as() . ' drops all traffic to that network, because every path it receives for it from its upstream providers is ASPA-invalid'
+            : '')
+        . '.</li>'
         . '<li><strong>Origin code</strong>: the letter at the end of an AS path is the BGP origin attribute (I = IGP, E = EGP, ? = incomplete), not an RPKI state.</li>'
         . '<li><strong>Communities</strong>: hover or tap for their meaning (' . lg_as() . ' communities, IETF well-known communities and the NLNOG community dictionary).</li>'
         . (($c['blackhole_community'] ?? '') !== ''

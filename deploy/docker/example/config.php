@@ -73,6 +73,8 @@ return [
     'feeds_disabled'      => [],
     'feed_sources'        => [],
     'blackhole_community' => '',
+    'aspa_drop_community' => '',
+    'aspa_drop_sources'   => [],
     'summary_ibgp_peers'  => [],
     'summary_show_asn'    => [],
     'summary_labels'      => [],

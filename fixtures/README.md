@@ -11,6 +11,10 @@ sessions that the page does not show and the software release of the routers wer
 values (`198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`). The tests were changed in the same way, so
 they still check that none of those values reaches the page.
 
+`r4-misto-sbt.json` is the one fixture that is not a single answer: it is `r4-google-all-sbt.json` with the
+rejected path of `r4-rpki-invalid-sbt.json` added, to test a prefix that has paths in use and a path
+rejected as RPKI-invalid at the same time.
+
 After a change to the routers' BGP configuration, capture new answers and run the tests again.
 
 `rpki-public/` holds answers of the public RPKI validator of Cloudflare (the interface of its portal

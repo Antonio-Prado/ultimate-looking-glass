@@ -119,7 +119,7 @@ check(lg_command('route', $t) === 'show route 8.8.8.8 table inet.0 detail', 'cmd
 check(lg_command('ping', $t) === 'ping 8.8.8.8 count 5 wait 1', 'cmd ping');
 check(lg_command('trace', $t) === 'traceroute 8.8.8.8 no-resolve wait 2 ttl 20 as-number-lookup', 'cmd trace');
 $t = lg_parse_target('2a00:1450::/32', true);
-check(lg_command('route', $t) === 'show route 2a00:1450::/32 exact table inet6.0 detail', 'cmd route v6 exact');
+check(lg_command('route', $t) === 'show route 2a00:1450::/32 exact table inet6.0 detail all', 'cmd route v6 exact (con le rotte nascoste)');
 check(lg_remote_command('route', 'x') === 'x | display json', 'pipe json');
 
 // --- show route dalle fixture, con runner finto
@@ -381,6 +381,17 @@ foreach (['sbt', 'ap'] as $rid) {
         check(!str_contains($b, $no), "summary $rid dopo UTRS non mostra «{$no}»");
     }
 }
+// bgp summary dal 2026-12-08: su entrambi i router un iBGP verso la VM ASPA 198.51.100.132 (ap le manda i
+// cammini Fastweb, sbt quelli Sparkle; non ne riceve nessuno), che la pagina non deve mostrare. Fixture reali.
+foreach (['ap' => ['edge-01-sbt', 12874], 'sbt' => ['edge-01-ap', 6762]] as $rid => [$altro, $transito]) {
+    $b = lg_render_summary(['res' => ['out' => file_get_contents("$fix/bgp-summary-aspa-$rid.json")]]);
+    check(substr_count($b, '<span class="n">59715</span>') === 2 && substr_count($b, "iBGP with $altro") === 2, "summary $rid con la VM ASPA: solo l'iBGP verso $altro (IPv4 e IPv6)");
+    check(str_contains($b, '<span class="n">' . $transito . '</span>'), "summary $rid con la VM ASPA: il transito AS$transito resta");
+    check(substr_count($b, 'Team Cymru UTRS</span>') === 4 && substr_count($b, 'Team Cymru BOGONS</span>') === 4, "summary $rid con la VM ASPA: 4 sessioni UTRS e 4 BOGONS");
+    foreach (['198.51.100.132', '169.254', '2a02:cdc5'] as $no) {
+        check(!str_contains($b, $no), "summary $rid con la VM ASPA non mostra «{$no}»");
+    }
+}
 // regex e ASN: convalida
 check(is_array(lg_parse_aspath_regex(' ^6762  15169$ ')) && lg_parse_aspath_regex(' ^6762  15169$ ')['re'] === '^6762 15169$', 'regex valida, spazi normalizzati');
 foreach (['', '.*', 'abc', '6762"', '6762\\', '6762;show', '6762" | save x', str_repeat('1', 65), "6762\n15169"] as $bad) {
@@ -439,6 +450,61 @@ foreach ([['r4-google-protect.json', '8.8.8.1'], ['r6-google-protect.json', '200
     check(!str_contains($dp, '169.254.') && !str_contains($dp, '2a02:cdc5:9715:169'), "protect core ($pf): nessun indirizzo interno");
     check(str_contains($dp, '<dt>BGP next hop</dt><dd>—</dd>') && str_contains($dp, 'AS59715 internal router'), "protect core ($pf): next hop del percorso protetto non mostrato");
 }
+// null0 ASPA, via B (2026-12-08): il percorso attivo arriva dalla VM 198.51.100.132 verso Discard (next hop 192.0.2.1)
+foreach (['sbt', 'ap'] as $nr) {
+    $r = lg_handle(['r' => $nr, 't' => 'detail', 'q' => '2.27.75.0/24'], $run("r4-aspa-null0-$nr.json"));
+    $dn = lg_render_route($r, 'detail');
+    check(!isset($r['error']) && substr_count($dn, '<dl class="detail">') >= 2, "null0 ASPA ($nr): percorsi letti");
+    check(!str_contains($dn, '198.51.100.132') && !str_contains($dn, '192.0.2.1') && !str_contains($dn, '169.254.')
+        && !str_contains($dn, '185.5.200') && !str_contains($dn, '185.5.202'), "null0 ASPA ($nr): né la VM né il next hop di scarto né indirizzi interni");
+    check(str_contains($dn, '59715:667') && str_contains($dn, '<dd>120</dd>') && !str_contains($dn, 'pathmap'), "null0 ASPA ($nr): community e local pref visibili, nessuna mappa");
+}
+// scarto ASPA e RPKI invalid (2026-12-08). Per i verdetti ASPA veri, le ASPA di riferimento (tests/aspa-rif).
+$orig = lg_enrich();
+$rif = lg_parse_aspa_json((string)file_get_contents(__DIR__ . '/aspa-rif/aspa.json'))['aspas'];
+lg_enrich(['aspa' => fn(int $a) => $rif[$a] ?? false] + $orig);
+foreach (['sbt', 'ap'] as $nr) {
+    $r = lg_handle(['r' => $nr, 't' => 'detail', 'q' => '2.27.75.0/24'], $run("r4-aspa-null0-$nr.json"));
+    $dn = lg_render_route($r, 'detail');
+    file_put_contents("$outDir/detail-aspa-null0-$nr.html", str_replace(['/lg.css', '/flags/'], ['lg.css', 'flags/'], lg_page(['r' => $nr, 't' => 'detail', 'q' => '2.27.75.0/24'], $r)));
+    check(str_contains($dn, '2.27.75.0/24 is dropped: every path is ASPA-invalid.') && substr_count($dn, 'class="verdict bh"') === 1
+        && !str_contains($dn, 'is blackholed'), "scarto ASPA ($nr): un solo riquadro, non quello del blackhole");
+    check(str_contains($dn, '<span class="cl">ASPA-invalid</span>') && str_contains($dn, 'ASPA filter: every path'), "scarto ASPA ($nr): etichetta e significato della community");
+    check(substr_count($dn, '<dt>ASPA (path)</dt>') === 4 && substr_count($dn, '<span class="pill bad">invalid</span>') === 3
+        && str_contains($dn, 'Internal route, not received from another network'), "scarto ASPA ($nr): tre cammini dei transiti ASPA-invalid, quello interno senza verifica");
+    check(str_contains($dn, 'AS6762 does not list AS1299 among its authorized providers.') || str_contains($dn, 'AS12874 does not list'), "scarto ASPA ($nr): il salto che decide l'invalid");
+}
+$r = lg_handle(['r' => 'sbt', 't' => 'detail', 'q' => '12.43.88.0/24'], $run('r4-rpki-invalid-sbt.json'));
+$dr = lg_render_route($r, 'detail');
+file_put_contents("$outDir/detail-rpki-invalid-sbt.html", str_replace(['/lg.css', '/flags/'], ['lg.css', 'flags/'], lg_page(['r' => 'sbt', 't' => 'detail', 'q' => '12.43.88.0/24'], $r)));
+check(str_contains($dr, '12.43.88.0/24 is not used: RPKI invalid.') && str_contains($dr, 'more specific than its ROA allows (maxLength)')
+    && str_contains($dr, '1 path, rejected'), 'RPKI invalid (sbt): riquadro, motivo, conteggio');
+check(str_contains($dr, '<span class="pill bad">rejected</span>') && !str_contains($dr, 'Max-Length') && !str_contains($dr, 'pathmap')
+    && !str_contains($dr, '<span class="ok">active</span>'), 'RPKI invalid (sbt): stato rejected, niente testo grezzo del router, niente mappa, niente attivo');
+$r = lg_handle(['r' => 'ap', 't' => 'detail', 'q' => '185.34.249.0/24'], $run('r4-rpki-invalid-ap.json'));
+$dr = lg_render_route($r, 'detail');
+file_put_contents("$outDir/detail-rpki-invalid-ap.html", str_replace(['/lg.css', '/flags/'], ['lg.css', 'flags/'], lg_page(['r' => 'ap', 't' => 'detail', 'q' => '185.34.249.0/24'], $r)));
+check(str_contains($dr, '2 paths, rejected') && substr_count($dr, '<span class="pill bad">rejected</span>') === 2 && str_contains($dr, 'rejected them all'), 'RPKI invalid (ap): due cammini rifiutati');
+$v4p = lg_parse_target('8.8.8.0/24', true);
+$rb = lg_render_route(['type' => 'detail', 'router' => lg_cfg()['routers']['sbt'], 'target' => $v4p,
+    'res' => ['exit' => 0, 'out' => file_get_contents("$fix/r4-bogon-hidden-sbt.json"), 'err' => '', 'timedout' => false, 'truncated' => false]], 'detail');
+check(str_contains($rb, 'No route to') && !str_contains($rb, 'rejected') && !str_contains($rb, '65332'), 'nascoste non RPKI-invalid (bogon): non si pubblicano');
+$rg = lg_render_route(['type' => 'detail', 'router' => lg_cfg()['routers']['sbt'], 'target' => $v4p,
+    'res' => ['exit' => 0, 'out' => file_get_contents("$fix/r4-google-all-sbt.json"), 'err' => '', 'timedout' => false, 'truncated' => false]], 'detail');
+check(str_contains($rg, '3 paths</span>') && !str_contains($rg, 'rejected') && substr_count($rg, '<span class="ok">active</span>') === 1, 'prefisso normale con «all»: come prima');
+// caso misto (fixture sintetica: 8.8.8.0/24 più il cammino rifiutato di 12.43.88.0/24)
+$rm = lg_render_route(['type' => 'detail', 'router' => lg_cfg()['routers']['sbt'], 'target' => $v4p,
+    'res' => ['exit' => 0, 'out' => file_get_contents("$fix/r4-misto-sbt.json"), 'err' => '', 'timedout' => false, 'truncated' => false]], 'detail');
+check(str_contains($rm, '3 paths, 1 rejected</span>') && str_contains($rm, '<p class="verdict none">This router rejected 1 path for 8.8.8.0/24 as RPKI-invalid: the prefix is more specific than its ROA allows (maxLength).</p>')
+    && !str_contains($rm, 'is not used'), 'caso misto: conteggio e una sola riga, niente riquadro');
+check(substr_count($rm, '<span class="ok">active</span>') === 1 && substr_count($rm, '<span class="pill bad">rejected</span>') === 1
+    && substr_count($rm, '<dl class="detail">') === 4 && substr_count($rm, 'class="pathmap"') === substr_count($rg, 'class="pathmap"'), 'caso misto: un attivo, un rifiutato, nessuna mappa in più');
+foreach (['route', 'terse'] as $mm) {
+    $rt2 = lg_render_route(['type' => $mm, 'router' => lg_cfg()['routers']['sbt'], 'target' => $v4p,
+        'res' => ['exit' => 0, 'out' => file_get_contents("$fix/r4-rpki-invalid-sbt.json"), 'err' => '', 'timedout' => false, 'truncated' => false]], $mm);
+    check(str_contains($rt2, '<span class="pill bad">rejected</span>'), "RPKI invalid: stato rejected anche nella vista $mm");
+}
+lg_enrich($orig);
 check(!str_contains($d, '185.5.202') && !str_contains($d, '185.5.200') && !str_contains($d, 'ae2.0'), 'detail senza indirizzi interni');
 // mappa del percorso attivo (2026-12-02): solo luoghi dichiarati dal vicino eBGP
 preg_match_all('~<figure class="pathmap">.*?</figure>~s', $d, $fm);

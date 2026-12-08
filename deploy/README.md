@@ -85,6 +85,10 @@ example. Set these:
 - **`feeds`**, **`manual_feed`**, **`feeds_disabled`**, **`feed_sources`**, **`blackhole_community`**: the
   blackhole service of the network. Without one, set `blackhole_community` to `''` and the lists to `[]`:
   the guide then does not mention blackholes.
+- **`aspa_drop_community`**, **`aspa_drop_sources`**: if your routers drop prefixes whose paths are all
+  ASPA-invalid by receiving them from a system of yours with a community, name that community and the
+  addresses of the systems: the page shows a red box for such a route. Optional: without them (or with
+  `''` and `[]`) there is no box, and the ASPA check of each path is shown all the same.
 - **`summary_ibgp_peers`**, **`summary_show_asn`**, **`summary_labels`**: which internal sessions
   `bgp summary` shows besides the external ones, and with which label. `summary_ibgp_peers` maps the
   address of an internal neighbour to the name shown for it ("iBGP with ..."): one or more entries per

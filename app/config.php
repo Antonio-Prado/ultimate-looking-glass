@@ -192,4 +192,9 @@ return [
     // il proprietario non conferma che la numerazione è la stessa.
     'feed_sources'        => ['198.51.100.243'],
     'blackhole_community' => '59715:666',
+    // Scarto ASPA (dall'8/12/2026): la VM 198.51.100.132 verifica con ASPA i cammini dei transiti e annuncia ai router,
+    // con questa community, i prefissi i cui cammini sono tutti ASPA-invalid; i router li mandano in Discard.
+    // Il riquadro rosso compare solo per la rotta attiva con questa community ricevuta da una di queste sorgenti.
+    'aspa_drop_community' => '59715:667',
+    'aspa_drop_sources'   => ['198.51.100.132'],
 ];

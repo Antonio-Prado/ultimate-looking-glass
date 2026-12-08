@@ -25,6 +25,7 @@ tests that read them, and a note of the system and release it was tried on.
    php tests/xss.php
    php tests/driver.php
    php tests/identity.php
+   php tests/aspa.php
    php tests/install.php
    ```
 

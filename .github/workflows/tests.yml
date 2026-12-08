@@ -41,6 +41,9 @@ jobs:
       - name: The code with another network
         run: php tests/identity.php
 
+      - name: ASPA check of the path, against BIRD
+        run: php tests/aspa.php
+
       - name: Configuration of the installation
         run: php tests/install.php
 

@@ -122,4 +122,6 @@ return [
     'feeds_disabled'      => [63, 67, 73, 75, 76, 77, 78, 89],
     'feed_sources'        => ['198.51.100.243'],
     'blackhole_community' => '59715:666',
+    'aspa_drop_community' => '59715:667',
+    'aspa_drop_sources'   => ['198.51.100.132'],
 ];

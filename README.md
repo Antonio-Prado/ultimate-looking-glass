@@ -46,7 +46,9 @@ Go and try it: pick a router, pick a command, press Run. Nothing to install, not
 - 🔎 **Eight commands, two clicks.** BGP summary, routes, AS path searches, ping, traceroute, MTR and an RPKI
   check, each sent to the border router you choose.
 - ✅ **Validation you can read.** Every AS number comes with its name, its flag, the ROA validity of the
-  route and whether the AS has an ASPA object. A check that fails says "not checked", never a wrong "no".
+  route and whether the AS has an ASPA object; every path gets an ASPA check of the whole AS path, the same
+  as BIRD's. Paths the router rejected as RPKI-invalid are shown, not hidden. A check that fails says "not
+  checked", never a wrong "no".
 - 🗺️ **A map of the path.** Where the upstream itself says it learned the route. No address geolocation.
 - 🔗 **A link for every answer.** Each result gets a permanent address, kept for 365 days: paste it in a
   ticket or in a chat, and the other person sees what you saw.
@@ -107,6 +109,15 @@ Around the answers:
 - **AS names, flags, ROA and ASPA.** Each AS number shows its name and country of registration (RIPE NCC
   `asn.txt`), the ROA validity of the route and whether the AS has an ASPA object. A check that fails is
   shown as "not checked", never as "no ROA" or "no ASPA".
+- **ASPA check of the path.** Each path of `bgp detail route` gets a row "ASPA (path)": valid, invalid or
+  unknown, by the verification of the IETF draft on ASPA (downstream when the path comes from an upstream
+  provider of the network, upstream otherwise), with the hop that makes it invalid. `tests/aspa.php` checks
+  it against the verdicts of BIRD 3.4.1 on 45,087 real paths: they all match.
+- **Rejected routes.** For an exact prefix the router is also asked for hidden paths, and those it rejected
+  because RPKI marks them invalid are listed as "rejected", with the reason (only known reasons, never the
+  router's own text); other hidden paths are not shown. A network that drops prefixes whose paths are all
+  ASPA-invalid can name the community and the source of those routes (`aspa_drop_community`,
+  `aspa_drop_sources`): the page then says so in a red box.
 - **BGP communities.** Named from the network's own list, the well-known ones and the NLNOG dictionary.
 - **Path map.** For the active path of a route, a small map shows the router and the place where the
   upstream says it learned the route, taken only from the upstream's own location community. No address
@@ -297,18 +308,21 @@ The page is in English. Code comments and the notes in `deploy/` are in Italian.
 
 ## Tests
 
-All five run without routers and without network access:
+All six run without routers and without network access:
 
 ```
 php tests/run.php
 php tests/xss.php
 php tests/driver.php
 php tests/identity.php
+php tests/aspa.php
 php tests/install.php
 ```
 
-The first four test the code with the configuration in `tests/`; the last one checks `app/config.php`,
-`app/about.php` and the logo of the installation.
+The first five test the code with the configuration in `tests/`; the last one checks `app/config.php`,
+`app/about.php` and the logo of the installation. `tests/aspa.php` compares the ASPA check of the path
+with the verdicts of BIRD 3.4.1 (`aspa_check_downstream`) on 45,087 paths received from two transit
+providers, with the ASPA objects of the same moment (`tests/aspa-rif/`, 8 December 2026).
 
 A sixth check is about accessibility. It opens the pages that `tests/run.php` builds from the fixtures in
 headless Chrome, in the light theme, in the dark theme and at 420 pixels of width, and runs axe-core on
