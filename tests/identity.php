@@ -280,7 +280,7 @@ lg_cfg(['texts' => ['summary_note' => 'Sessions of <b>ours</b>.']] + $other);
 $sum = lg_render_summary(lg_handle(['r' => 'south', 't' => 'summary', 'q' => ''], $run('bgp-summary.json')));
 check(str_contains($sum, '<p class="small muted">Sessions of &lt;b&gt;ours&lt;/b&gt;.</p>'), 'frase dell\'operatore sotto bgp summary: resa innocua');
 $p = $with(['blackhole_community' => '64500:666']);
-check(str_contains($p, '<strong>Blackhole</strong>: a red box means that AS64500 drops all traffic'), 'con una blackhole: la guida ne parla, con il suo numero di AS');
+check(str_contains($p, '<strong>Blackhole</strong>: a red box saying “is blackholed” means that AS64500 drops all traffic'), 'con una blackhole: la guida ne parla, con il suo numero di AS');
 foreach (['fuso sconosciuto' => 'Mars/Olympus', 'fuso non testo' => 7, 'fuso assente' => null] as $what => $tz) {
     lg_cfg(['timezone' => $tz] + $other);
     check(lg_timezone() === 'UTC', "$what: date in UTC");

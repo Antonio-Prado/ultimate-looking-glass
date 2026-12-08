@@ -525,13 +525,14 @@ function lg_render_guide(bool $open): string
         . '<span class="pill nr">unknown</span> nothing contradicts the path, but some networks along it publish no ASPA. A path made only of ASes with <span class="pill ok">ASPA</span> can still be invalid.</li>'
         . '<li><strong>Invalid routes</strong>: <span class="pill bad">rejected</span> marks a path the router refused because RPKI marks it invalid (shown when you query an exact prefix)'
         . ((lg_cfg()['aspa_drop_community'] ?? '') !== ''
-            ? '. A red box saying “every path is ASPA-invalid” means that ' . lg_as() . ' drops all traffic to that network, because every path it receives for it from its upstream providers is ASPA-invalid'
+            ? '. A red box saying “every path is ASPA-invalid” means that ' . lg_as() . ' drops all traffic to that network, because every path it receives for it from its upstream providers is ASPA-invalid. '
+                . 'No list is kept by hand: the network leaves the drop at the first check, every five minutes, that finds a path from an upstream provider that is not ASPA-invalid'
             : '')
         . '.</li>'
         . '<li><strong>Origin code</strong>: the letter at the end of an AS path is the BGP origin attribute (I = IGP, E = EGP, ? = incomplete), not an RPKI state.</li>'
         . '<li><strong>Communities</strong>: hover or tap for their meaning (' . lg_as() . ' communities, IETF well-known communities and the NLNOG community dictionary).</li>'
         . (($c['blackhole_community'] ?? '') !== ''
-            ? '<li><strong>Blackhole</strong>: a red box means that ' . lg_as() . ' drops all traffic to that address, and shows the list the entry comes from. '
+            ? '<li><strong>Blackhole</strong>: a red box saying “is blackholed” means that ' . lg_as() . ' drops all traffic to that address, and shows the list the entry comes from. '
               . 'To have it removed, contact the operator of that list: once the entry leaves the list, it normally leaves the ' . lg_as() . ' blackhole at the next update.</li>'
             : '')
         . '<li><strong>Loss in mtr</strong> at an intermediate hop is often ICMP rate limiting on that router, not real loss, when the following hops show none.</li>'

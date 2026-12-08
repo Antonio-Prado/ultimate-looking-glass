@@ -20,7 +20,7 @@ return static function (array $c): array {
         . 'At every change the pages are checked with the axe-core automated testing tool, in the light theme, in the dark theme and at a width of 420 pixels, '
         . 'and it reports no violations. They have not been audited by an independent body or tested with screen-reader users, '
         . 'so there may be gaps that an automated tool cannot find.</p><ul>'
-        . '<li><strong>Keyboard</strong>: the form, the links, the tooltips of AS numbers, communities and ROAs, and the text output of the routers '
+        . '<li><strong>Keyboard</strong>: the form, the links, the tooltips of AS numbers, communities, ROAs and ASPA checks, and the text output of the routers '
         . 'when it scrolls sideways can be reached with the Tab key. The focused element has a visible outline.</li>'
         . '<li><strong>Screen readers</strong>: every form field has a label; a tooltip is read together with the element it describes; errors are announced, '
         . 'and so is the notice that the router is answering; the title of the page names the query. Flags are decorative: the country is written in the tooltip. '
