@@ -64,18 +64,28 @@ Go and try it: pick a router, pick a command, press Run. Nothing to install, not
 
 ## Screenshots
 
-Three saved results of the production site, measured on 2 December 2026. Select an image to see it full size; the
-home page is at the top of this page.
+Five saved results of the production site, measured on 2 and 8 December 2026. Select an image to see it full size;
+the home page is at the top of this page.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="docs/screenshots/bgp-detail.png"><img src="docs/screenshots/bgp-detail.png" alt="bgp detail route for 8.8.8.8: the active path with AS path, flags, ASPA and ROA markers, communities, and the path map from San Benedetto del Tronto to Milano"></a>
-<br><b>bgp detail route</b>: every path with its attributes; for the active one, the map of where the upstream says it learned the route.
+<a href="docs/screenshots/bgp-detail.png"><img src="docs/screenshots/bgp-detail.png" alt="bgp detail route for 8.8.8.8: the active path with AS path, flags, ASPA and ROA markers, communities, the ASPA check of the path, and the path map from San Benedetto del Tronto to Milano"></a>
+<br><b>bgp detail route</b>: every path with its attributes and the ASPA check of the whole path; for the active one, the map of where the upstream says it learned the route.
 </td>
 <td width="50%" valign="top">
 <a href="docs/screenshots/bgp-summary.png"><img src="docs/screenshots/bgp-summary.png" alt="bgp summary: one row per BGP session with neighbor AS, address family, state, time up and received, accepted and active prefixes"></a>
 <br><b>bgp summary</b>: the sessions the page is allowed to show, without neighbor addresses.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/screenshots/aspa-drop.png"><img src="docs/screenshots/aspa-drop.png" alt="bgp detail route for 2.27.75.0/24: a red box says that the prefix is dropped because every path is ASPA-invalid; the active route carries the community 59715:667, labelled ASPA-invalid, and the path received from AS6762 has the ASPA check invalid"></a>
+<br><b>Dropped as ASPA-invalid</b>: a prefix AS59715 drops because every path its upstream providers send for it is ASPA-invalid.
+</td>
+<td width="50%" valign="top">
+<a href="docs/screenshots/rpki-rejected.png"><img src="docs/screenshots/rpki-rejected.png" alt="bgp detail route for 12.43.88.0/24: the only path is marked rejected, because the prefix is more specific than its ROA allows, and a box says that the prefix is not used"></a>
+<br><b>Rejected as RPKI-invalid</b>: for an exact prefix, the paths the router refused are listed too, with the reason.
 </td>
 </tr>
 <tr>
@@ -96,7 +106,7 @@ Eight commands, each sent to one of the border routers (two, at AS59715):
 | Command | What the router runs |
 |---|---|
 | bgp summary | `show bgp summary`: eBGP sessions with public AS numbers, the iBGP session between the two routers, AS112, Team Cymru |
-| bgp detail route | `show route <address or prefix> detail`, every path with its attributes |
+| bgp detail route | `show route <address> detail`, or `show route <prefix> exact detail all` for a prefix, every path with its attributes and those rejected as RPKI-invalid |
 | bgp route as-path-regex | `show route aspath-regex "<regex>" terse` |
 | bgp route as-path-number | the same search for one AS number |
 | ping | `ping` to an address or host name |
